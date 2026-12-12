@@ -1,0 +1,37 @@
+pipeline {
+  agent any
+  parameters {
+    choice(name: 'TARGET', choices: ['private', 'public-ec2', 'public-lambda'], description: 'Where to deploy')
+    string(name: 'EC2_HOST', defaultValue: '', description: 'EC2 public IP')
+  }
+  environment {
+    IMAGE = "omkardocker063/hybridapp:${BUILD_NUMBER}"
+    KUBECONFIG = '/var/lib/jenkins/.kube/config'
+  }
+  stages {
+    stage('Test') {
+      steps { sh '''python3 -c "import app; assert app.handler(None, None)['statusCode'] == 200"''' }
+    }
+    stage('Build and push image') {
+      when { expression { params.TARGET != 'public-lambda' } }
+      steps {
+        withCredentials([usernamePassword(credentialsId: 'dockerhub', usernameVariable: 'U', passwordVariable: 'P')]) {
+          sh '''
+            echo "$P" | docker login -u "$U" --password-stdin
+            docker build -t $IMAGE .
+            docker push $IMAGE
+          '''
+        }
+      }
+    }
+    stage('Private: Kubernetes') {
+      when { expression { params.TARGET == 'private' } }
+      steps {
+        sh '''
+          sed "s|IMAGE_NAME|$IMAGE|" k8s.yaml | kubectl apply -f -
+          kubectl rollout status deployment/web
+        '''
+      }
+    }
+  }
+}

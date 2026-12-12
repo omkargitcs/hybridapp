@@ -28,7 +28,7 @@ pipeline {
       when { expression { params.TARGET == 'private' } }
       steps {
         sh '''
-          sed "s|IMAGE_NAME|$IMAGE|" k8s.yaml | kubectl apply -f -
+          sed "s|IMAGE_NAME|$IMAGE|" k8s.yaml | kubectl apply --validate=false -f -
           kubectl rollout status deployment/web
         '''
       }

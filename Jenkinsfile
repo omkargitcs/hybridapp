@@ -20,6 +20,7 @@ pipeline {
             echo "$P" | docker login -u "$U" --password-stdin
             docker build -t $IMAGE .
             docker push $IMAGE
+            docker save $IMAGE | sudo /usr/local/bin/k3s ctr images import -
           '''
         }
       }
@@ -29,7 +30,7 @@ pipeline {
       steps {
         sh '''
           sed "s|IMAGE_NAME|$IMAGE|" k8s.yaml | kubectl apply --validate=false -f -
-          kubectl rollout status deployment/web
+          kubectl rollout status deployment/web --timeout=300s
         '''
       }
     }

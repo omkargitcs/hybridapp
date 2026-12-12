@@ -1,6 +1,6 @@
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-MESSAGE = "Hello from my hybrid cloud - version 1"
+MESSAGE = "Hello from my hybrid cloud - version 2"
 
 def handler(event, context):          # used by AWS Lambda
     return {"statusCode": 200, "body": MESSAGE}

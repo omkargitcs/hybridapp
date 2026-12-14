@@ -34,5 +34,16 @@ pipeline {
         '''
       }
     }
+    stage('Public: EC2') {
+      when { expression { params.TARGET == 'public-ec2' } }
+      steps {
+        sshagent(['ec2-key']) {
+          sh '''
+            ssh -o StrictHostKeyChecking=accept-new ubuntu@$EC2_HOST "docker pull $IMAGE && (docker rm -f web || true) && docker run -d --name web --restart unless-stopped -p 80:8000 $IMAGE"
+          '''
+        }
+      }
+    }
   }
 }
+

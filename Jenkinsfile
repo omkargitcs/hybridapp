@@ -44,6 +44,18 @@ pipeline {
         }
       }
     }
+    stage('Public: Lambda') {
+      when { expression { params.TARGET == 'public-lambda' } }
+      steps {
+        withCredentials([string(credentialsId: 'aws-id', variable: 'AWS_ACCESS_KEY_ID'),
+                         string(credentialsId: 'aws-secret', variable: 'AWS_SECRET_ACCESS_KEY')]) {
+          sh '''
+            python3 lambda_deploy.py
+          '''
+        }
+      }
+    }
   }
 }
+
 

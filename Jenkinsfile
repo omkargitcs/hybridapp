@@ -1,5 +1,6 @@
 pipeline {
   agent any
+  options { disableConcurrentBuilds() }
   parameters {
     choice(name: 'TARGET', choices: ['private', 'public-ec2', 'public-lambda'], description: 'Where to deploy')
     string(name: 'EC2_HOST', defaultValue: '', description: 'EC2 public IP')

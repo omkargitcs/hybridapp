@@ -13,17 +13,63 @@ NO_DENY_PORTS = {22, 9000}
 PAGE = """<!doctype html>
 <html><head><meta charset="utf-8"><title>Hybrid Cloud Portal</title>
 <style>
-body{font-family:sans-serif;max-width:860px;margin:30px auto;padding:0 16px}
-fieldset{margin:14px 0;padding:12px}
-button{padding:10px 22px;font-size:16px}
-button.small{padding:3px 10px;font-size:13px}
-#status{font-weight:bold;margin:12px 0}
-#log{background:#111;color:#ddd;padding:10px;height:300px;overflow:auto;white-space:pre-wrap;font-size:12px}
-table{border-collapse:collapse;width:100%;font-size:14px}
-td,th{border:1px solid #ccc;padding:5px 8px;text-align:left}
-th{background:#eee}
-</style></head><body>
-<h2>Hybrid Cloud Deployment Portal</h2>
+:root{--bg:#eef2f7;--card:#ffffff;--ink:#1e293b;--muted:#64748b;--line:#e2e8f0;--brand:#4f46e5;--teal:#0d9488;--ok:#15803d;--bad:#b91c1c;--warn:#b45309}
+*{box-sizing:border-box}
+body{font-family:Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--ink);margin:0;padding:0 0 50px}
+.top{background:linear-gradient(120deg,#312e81 0%,#4f46e5 45%,#0d9488 100%);color:#fff;padding:30px 20px 34px;box-shadow:0 4px 14px rgba(49,46,129,.35)}
+.top .in{max-width:960px;margin:0 auto}
+.top h1{margin:0;font-size:28px;letter-spacing:.3px}
+.top p{margin:8px 0 0;opacity:.9;font-size:14px}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+.links{margin:18px 0 4px}
+.links a{display:inline-block;margin:0 8px 8px 0;padding:7px 16px;border-radius:999px;background:#fff;border:1px solid var(--line);color:var(--brand);text-decoration:none;font-size:14px;font-weight:600;box-shadow:0 1px 2px rgba(15,23,42,.06)}
+.links a:hover{background:var(--brand);color:#fff}
+fieldset{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--brand);border-radius:14px;margin:18px 0;padding:16px 20px 18px;box-shadow:0 2px 8px rgba(15,23,42,.07)}
+fieldset:nth-of-type(1){border-top-color:#6366f1}
+fieldset:nth-of-type(2){border-top-color:#0d9488}
+fieldset:nth-of-type(3){border-top-color:#f59e0b}
+fieldset:nth-of-type(4){border-top-color:#ef4444}
+fieldset:nth-of-type(5){border-top-color:#8b5cf6}
+fieldset:nth-of-type(6){border-top-color:#0ea5e9}
+legend{font-weight:700;padding:0 10px;color:var(--ink);font-size:15px}
+label{display:inline-block;margin:4px 14px 4px 0}
+input,select{padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font-size:14px;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:2px solid #c7d2fe;border-color:var(--brand)}
+button{padding:8px 18px;font-size:15px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;cursor:pointer;color:var(--ink)}
+button:hover{background:#eef2ff;border-color:var(--brand)}
+button.primary{background:linear-gradient(120deg,#4f46e5,#0d9488);color:#fff;border:0;padding:13px 34px;font-size:17px;font-weight:700;box-shadow:0 4px 12px rgba(79,70,229,.35)}
+button.primary:hover{filter:brightness(1.1)}
+button.small{padding:3px 11px;font-size:13px}
+a.dl{display:inline-block;padding:4px 12px;border-radius:8px;background:#ecfeff;color:#0e7490;border:1px solid #a5f3fc;text-decoration:none;font-size:13px;font-weight:600}
+a.dl:hover{background:#0e7490;color:#fff}
+#status{display:inline-block;margin:14px 0;padding:9px 16px;border-radius:10px;background:#e2e8f0;font-weight:700}
+#status.SUCCESS{background:#dcfce7;color:var(--ok)}
+#status.FAILURE{background:#fee2e2;color:var(--bad)}
+#status.RUNNING{background:#fef3c7;color:var(--warn)}
+#log{background:#0b1220;color:#a7f3d0;padding:14px;height:300px;overflow:auto;white-space:pre-wrap;font-family:Consolas,monospace;font-size:12px;border-radius:12px;border:1px solid #1e293b}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}
+th{background:#f1f5f9;text-align:left;padding:9px 10px;border-bottom:2px solid var(--line);color:#334155}
+td{padding:8px 10px;border-bottom:1px solid var(--line)}
+tr:hover td{background:#f8fafc}
+.badge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700}
+.r-SUCCESS{background:#dcfce7;color:#166534}
+.r-FAILURE{background:#fee2e2;color:#991b1b}
+.r-RUNNING{background:#fef3c7;color:#92400e}
+.r-ABORTED,.r-UNKNOWN,.r-UNSTABLE{background:#e5e7eb;color:#374151}
+.t-private{background:#e0e7ff;color:#3730a3}
+.t-public-ec2{background:#ffedd5;color:#9a3412}
+.t-public-lambda{background:#f3e8ff;color:#6b21a8}
+pre{background:#0b1220;color:#e2e8f0;padding:14px;border-radius:12px;overflow:auto;font-size:13px}
+#fwmsg,#awsmsg{color:var(--muted);font-size:13px;margin-top:6px}
+.hint{color:var(--muted);font-size:13px;margin:4px 0 8px}
+</style>
+</head><body>
+<div class="top"><div class="in">
+<h1>Hybrid Cloud Deployment Portal</h1>
+<p>One pipeline, three targets: private Kubernetes, AWS EC2 and AWS Lambda</p>
+</div></div>
+<div class="wrap">
+<div class="links"><a id="lnkApp" target="_blank">Open private app</a><a id="lnkJk" target="_blank">Open Jenkins</a><a id="lnkEc2" target="_blank">Open EC2 app</a></div>
 <fieldset><legend>1. CI/CD pipeline</legend>
 <select><option>Jenkins</option></select></fieldset>
 <fieldset><legend>2. Deployment type</legend>
@@ -34,9 +80,18 @@ th{background:#eee}
 <label><input type="radio" name="svc" value="lambda"> Lambda function</label><br>
 EC2 public IP (EC2 only): <input id="ip" value="3.108.249.170">
 </div></fieldset>
-<button onclick="deploy()">Deploy</button>
+<button class="primary" onclick="deploy()">Deploy</button>
 <div id="status">No deployment started yet.</div>
 <div id="log">Logs will appear here.</div>
+<p><a class="dl" href="/download?n=latest">Download latest log</a></p>
+<fieldset><legend>Build history and log downloads</legend>
+<p class="hint">Last 15 builds. Download the full log of any build, successful or failed.
+Show: <select id="bfilter" onchange="renderBuilds()">
+<option value="all">All builds</option><option value="SUCCESS">Successful only</option><option value="FAILURE">Failed only</option>
+</select></p>
+<table><thead><tr><th>Build</th><th>Result</th><th>Target</th><th>Started</th><th>Duration</th><th>Log</th></tr></thead>
+<tbody id="bbody"></tbody></table>
+</fieldset>
 <fieldset><legend>3. Firewall rules (private VM)</legend>
 <table><thead><tr><th>#</th><th>To</th><th>Action</th><th>From</th><th>Note</th><th></th></tr></thead>
 <tbody id="fwbody"></tbody></table>
@@ -78,6 +133,10 @@ document.querySelectorAll('input[name=kind]').forEach(function(r){
     document.getElementById("pub").style.display = (val("kind")==="public") ? "block" : "none";
   };
 });
+document.getElementById("lnkApp").href = "http://" + location.hostname + ":30080";
+document.getElementById("lnkJk").href = "http://" + location.hostname + ":8080";
+function setEc2Link(){ document.getElementById("lnkEc2").href = "http://" + document.getElementById("ip").value; }
+document.getElementById("ip").onchange = setEc2Link; setEc2Link();
 function val(n){ return document.querySelector('input[name='+n+']:checked').value; }
 function deploy(){
   var target = "private";
@@ -90,7 +149,7 @@ function poll(){
   fetch("/status").then(function(r){return r.json();}).then(function(d){
     if (d.error) return;
     var s = d.building ? "RUNNING" : (d.result || "UNKNOWN");
-    document.getElementById("status").textContent = "Latest build #"+d.number+": "+s;
+    var st = document.getElementById("status"); st.textContent = "Latest build #"+d.number+": "+s; st.className = s;
   });
   fetch("/log").then(function(r){return r.text();}).then(function(t){
     var box = document.getElementById("log");
@@ -99,6 +158,41 @@ function poll(){
     if (atEnd) box.scrollTop = box.scrollHeight;
   });
 }
+var allBuilds = [];
+function loadBuilds(){
+  fetch("/builds").then(function(r){return r.json();}).then(function(d){
+    if (d.error){ document.getElementById("bbody").textContent = "Error: " + d.error; return; }
+    allBuilds = d.builds;
+    renderBuilds();
+  });
+}
+function mkBadge(text, cls){
+  var s = document.createElement("span");
+  s.className = "badge " + cls;
+  s.textContent = text;
+  return s;
+}
+function renderBuilds(){
+  var f = document.getElementById("bfilter").value;
+  var tb = document.getElementById("bbody");
+  tb.textContent = "";
+  allBuilds.filter(function(b){ return f === "all" || b.result === f; }).forEach(function(b){
+    var tr = document.createElement("tr");
+    function cell(node){ var td = document.createElement("td"); td.appendChild(node); tr.appendChild(td); }
+    cell(document.createTextNode("#" + b.number));
+    cell(mkBadge(b.result, "r-" + b.result));
+    cell(b.target ? mkBadge(b.target, "t-" + b.target) : document.createTextNode("-"));
+    cell(document.createTextNode(new Date(b.timestamp).toLocaleString()));
+    cell(document.createTextNode(b.building ? "running" : b.seconds + " s"));
+    var a = document.createElement("a");
+    a.className = "dl"; a.textContent = "Download log";
+    a.href = "/download?n=" + b.number;
+    a.setAttribute("download", "");
+    cell(a);
+    tb.appendChild(tr);
+  });
+}
+
 function loadFw(){
   fetch("/fw").then(function(r){return r.json();}).then(function(d){
     var tb = document.getElementById("fwbody");
@@ -191,9 +285,10 @@ function showHv(){
 }
 showHv(); loadHv(); setInterval(loadHv, 30000);
 setInterval(loadAws, 15000); loadAws();
+setInterval(loadBuilds, 10000); loadBuilds();
 setInterval(poll, 4000); poll();
 setInterval(loadFw, 10000); loadFw();
-</script></body></html>"""
+</script></div></body></html>"""
 
 def jenkins(path, method="GET"):
     data = b"" if method == "POST" else None
@@ -352,7 +447,36 @@ def hv_info(host):
         info["public"] = "enter the EC2 IP in the deploy form above"
     return info
 
+def builds_list():
+    tree = "builds[number,result,building,timestamp,duration,actions[parameters[name,value]]]{0,15}"
+    raw = jenkins("/job/" + JOB + "/api/json?tree=" + urllib.parse.quote(tree, safe=""))
+    out = []
+    for b in json.loads(raw).get("builds", []):
+        target = ""
+        for act in b.get("actions", []):
+            for prm in (act.get("parameters") or []):
+                if prm.get("name") == "TARGET":
+                    target = prm.get("value", "")
+        res = "RUNNING" if b.get("building") else (b.get("result") or "UNKNOWN")
+        out.append({"number": b["number"], "result": res, "building": bool(b.get("building")),
+                    "target": target, "timestamp": b.get("timestamp", 0),
+                    "seconds": round((b.get("duration") or 0) / 1000)})
+    return out
+
 class Portal(BaseHTTPRequestHandler):
+    def send_log(self, n):
+        seg = "lastBuild" if n == "latest" else str(int(n))
+        info = json.loads(jenkins("/job/" + JOB + "/" + seg + "/api/json?tree=result,building,number"))
+        res = "RUNNING" if info.get("building") else (info.get("result") or "UNKNOWN")
+        text = jenkins("/job/" + JOB + "/" + seg + "/consoleText").decode("utf-8", "replace")
+        lines = [l for l in text.splitlines() if not re.fullmatch(r"[0-9a-f]{12}: Waiting", l)]
+        body = ("\n".join(lines) + "\n").encode()
+        self.send_response(200)
+        self.send_header("Content-Type", "text/plain; charset=utf-8")
+        self.send_header("Content-Disposition", 'attachment; filename="hybrid-deploy-build-%d-%s.log"' % (info["number"], res))
+        self.end_headers()
+        self.wfile.write(body)
+
     def reply(self, code, body, ctype="application/json"):
         self.send_response(code)
         self.send_header("Content-Type", ctype + "; charset=utf-8")
@@ -371,6 +495,11 @@ class Portal(BaseHTTPRequestHandler):
                 self.reply(200, json.dumps({"rules": fw_rules()}))
             elif self.path == "/aws":
                 self.reply(200, json.dumps({"rules": aws_rules()}))
+            elif self.path == "/builds":
+                self.reply(200, json.dumps({"builds": builds_list()}))
+            elif self.path.startswith("/download"):
+                q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+                self.send_log(q.get("n", ["latest"])[0])
             elif self.path.startswith("/hv"):
                 q = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
                 self.reply(200, json.dumps(hv_info(q.get("host", [""])[0])))
